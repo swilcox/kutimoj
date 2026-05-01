@@ -28,11 +28,24 @@ impl Habits {
 }
 
 pub fn config_dir() -> Result<PathBuf> {
-    if let Ok(p) = std::env::var("KUTIMOJ_CONFIG_DIR") {
-        return Ok(PathBuf::from(p));
+    let kutimoj = std::env::var("KUTIMOJ_CONFIG_DIR").ok();
+    let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+    let home = dirs::home_dir().context("could not resolve home directory")?;
+    Ok(resolve_config_dir(kutimoj.as_deref(), xdg.as_deref(), &home))
+}
+
+fn resolve_config_dir(
+    kutimoj_var: Option<&str>,
+    xdg_config_home: Option<&str>,
+    home: &std::path::Path,
+) -> PathBuf {
+    if let Some(p) = kutimoj_var.filter(|p| !p.is_empty()) {
+        return PathBuf::from(p);
     }
-    let base = dirs::config_dir().context("could not resolve home config dir")?;
-    Ok(base.join("kutimoj"))
+    if let Some(xdg) = xdg_config_home.filter(|p| !p.is_empty()) {
+        return PathBuf::from(xdg).join("kutimoj");
+    }
+    home.join(".config").join("kutimoj")
 }
 
 pub fn habits_path() -> Result<PathBuf> {
@@ -74,4 +87,38 @@ pub fn save_habits(habits: &Habits) -> Result<()> {
     }
     fs::rename(&tmp, &path).with_context(|| format!("renaming into {}", path.display()))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn resolves_dotconfig_by_default() {
+        let home = Path::new("/home/alice");
+        let resolved = resolve_config_dir(None, None, home);
+        assert_eq!(resolved, Path::new("/home/alice/.config/kutimoj"));
+    }
+
+    #[test]
+    fn xdg_config_home_takes_precedence_over_default() {
+        let home = Path::new("/home/alice");
+        let resolved = resolve_config_dir(None, Some("/custom/xdg"), home);
+        assert_eq!(resolved, Path::new("/custom/xdg/kutimoj"));
+    }
+
+    #[test]
+    fn kutimoj_var_overrides_everything() {
+        let home = Path::new("/home/alice");
+        let resolved = resolve_config_dir(Some("/explicit"), Some("/custom/xdg"), home);
+        assert_eq!(resolved, Path::new("/explicit"));
+    }
+
+    #[test]
+    fn empty_env_vars_are_treated_as_unset() {
+        let home = Path::new("/home/alice");
+        let resolved = resolve_config_dir(Some(""), Some(""), home);
+        assert_eq!(resolved, Path::new("/home/alice/.config/kutimoj"));
+    }
 }
