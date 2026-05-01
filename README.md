@@ -4,7 +4,7 @@ A command-line habit tracker. *Kutimoj* is Esperanto for "habits."
 
 ```
           2026-03-06 → 2026-04-30
-teeth     ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■   57d
+reading   ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■   57d
 walking   ·■■·■■· ■■·■■·■ ■·■■·■■ ·■■·■■■ ■·■■■·■ ■■·■■■· ■■■·■■■ ·■■■·■■    2d
 vitamins  ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■ ■■■■■■■   57d
 ```
@@ -20,8 +20,8 @@ The binary lands in `~/.cargo/bin/kutimoj`. State lives under `~/.config/kutimoj
 ## Quick start
 
 ```sh
-kutimoj add teeth          # create a habit
-kutimoj teeth              # mark today done
+kutimoj add reading        # create a habit
+kutimoj reading            # mark today done
 kutimoj                    # show the heatmap
 ```
 
@@ -52,7 +52,7 @@ Marking a date before the habit was created is rejected.
 
 ## Streaks
 
-A streak is consecutive days completed. The current streak counts back from today; if today isn't done yet, it counts back from yesterday — so checking the heatmap in the morning before brushing your teeth doesn't pretend you've already broken your run.
+A streak is consecutive days completed. The current streak counts back from today; if today isn't done yet, it counts back from yesterday — so checking the heatmap before today's reading session doesn't pretend you've already broken your run.
 
 ## Storage
 
