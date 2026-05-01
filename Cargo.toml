@@ -1,0 +1,25 @@
+[package]
+name = "kutimoj"
+version = "0.1.0"
+edition = "2024"
+description = "A command-line habit tracker (kutimoj is Esperanto for habits)"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+dirs = "5"
+jiff = { version = "0.1", features = ["serde"] }
+owo-colors = { version = "4", features = ["supports-colors"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+terminal_size = "0.4"
+toml = "0.8"
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
+tempfile = "3"
+
+[profile.release]
+lto = true
+strip = true
